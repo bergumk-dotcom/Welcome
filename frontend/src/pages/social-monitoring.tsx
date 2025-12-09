@@ -63,7 +63,6 @@ export default function SocialMonitoring() {
         </Select>
       </div>
 
-      {/* Summary Cards */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
@@ -118,7 +117,6 @@ export default function SocialMonitoring() {
         </Card>
       </div>
 
-      {/* Charts */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <Card>
           <CardHeader>
@@ -164,7 +162,6 @@ export default function SocialMonitoring() {
         </Card>
       </div>
 
-      {/* Mentions Feed */}
       <Card>
         <CardHeader>
           <CardTitle>Social Mentions Feed</CardTitle>
@@ -228,7 +225,7 @@ export default function SocialMonitoring() {
                 </div>
               ))}
             </TabsContent>
-            <Tabs Content value="negative" className="space-y-4 mt-4">
+            <TabsContent value="negative" className="space-y-4 mt-4">
               {filteredMentions.filter(m => m.sentiment === 'negative').map((mention) => (
                 <div key={mention.id} className="p-4 border rounded-lg">
                   <div className="flex items-start justify-between mb-2">
