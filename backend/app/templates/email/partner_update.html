@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+
+{% block title %}Partner Update: {{ partner_name }}{% endblock %}
+
+{% block header_title %}Partner Update{% endblock %}
+
+{% block content %}
+<span class="severity-badge severity-info">{{ update_type|upper }}</span>
+
+<h2 style="margin-top: 0; color: #333;">{{ partner_name }}</h2>
+
+<p style="font-size: 16px; color: #555;">
+    There's a new update regarding your partner that you should be aware of.
+</p>
+
+<div class="divider"></div>
+
+<h3 style="color: #333; font-size: 18px;">Update Details</h3>
+<p style="color: #555; white-space: pre-wrap;">{{ update_description }}</p>
+
+<div class="divider"></div>
+
+<p style="text-align: center;">
+    <a href="{{ dashboard_url }}/partner-alignment" class="button">
+        View Partner Dashboard
+    </a>
+</p>
+
+<p style="font-size: 14px; color: #6c757d; margin-top: 20px;">
+    <strong>Stay informed:</strong><br>
+    Regular partner updates help you maintain strong relationships and identify opportunities for collaboration.
+</p>
+{% endblock %}

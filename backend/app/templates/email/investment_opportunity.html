@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+
+{% block title %}Investment Opportunity: {{ opportunity_title }}{% endblock %}
+
+{% block header_title %}Investment Opportunity{% endblock %}
+
+{% block content %}
+<span class="severity-badge severity-info">OPPORTUNITY</span>
+
+<h2 style="margin-top: 0; color: #333;">{{ opportunity_title }}</h2>
+
+<p style="font-size: 16px; color: #555;">
+    Our AI has identified a potential investment opportunity that matches your criteria.
+</p>
+
+<div class="divider"></div>
+
+<h3 style="color: #333; font-size: 18px;">Opportunity Details</h3>
+<p style="color: #555; white-space: pre-wrap;">{{ opportunity_description }}</p>
+
+<div style="background-color: #f8f9fa; padding: 15px; border-radius: 6px; margin: 20px 0;">
+    <p style="margin: 0; color: #333;">
+        <strong>Confidence Score:</strong> 
+        <span style="color: #28a745; font-size: 18px; font-weight: 600;">{{ (confidence_score * 100)|round|int }}%</span>
+    </p>
+</div>
+
+<div class="divider"></div>
+
+<p style="text-align: center;">
+    <a href="{{ dashboard_url }}/ai-investments" class="button">
+        View Investment Details
+    </a>
+</p>
+
+<p style="font-size: 14px; color: #6c757d; margin-top: 20px;">
+    <strong>Important:</strong><br>
+    This is an AI-generated recommendation. Please conduct your own due diligence before making any investment decisions.
+</p>
+{% endblock %}

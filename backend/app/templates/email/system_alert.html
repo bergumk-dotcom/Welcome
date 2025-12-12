@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+
+{% block title %}System Alert: {{ alert_title }}{% endblock %}
+
+{% block header_title %}System Alert{% endblock %}
+
+{% block content %}
+<span class="severity-badge severity-warning">SYSTEM ALERT</span>
+
+<h2 style="margin-top: 0; color: #333;">{{ alert_title }}</h2>
+
+<p style="font-size: 16px; color: #555;">
+    An important system notification requires your attention.
+</p>
+
+<div class="divider"></div>
+
+<h3 style="color: #333; font-size: 18px;">Alert Message</h3>
+<p style="color: #555; white-space: pre-wrap;">{{ alert_message }}</p>
+
+<div class="divider"></div>
+
+<p style="text-align: center;">
+    <a href="{{ dashboard_url }}" class="button">
+        Go to Dashboard
+    </a>
+</p>
+
+<p style="font-size: 14px; color: #6c757d; margin-top: 20px;">
+    <strong>Need help?</strong><br>
+    If you have questions about this alert, please contact your system administrator.
+</p>
+{% endblock %}

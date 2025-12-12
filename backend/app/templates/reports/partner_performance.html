@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Partner Performance Report</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .header {
+            text-align: center;
+            border-bottom: 3px solid #3498db;
+            padding-bottom: 20px;
+            margin-bottom: 30px;
+        }
+        h1 {
+            color: #3498db;
+            margin-bottom: 10px;
+        }
+        .period {
+            color: #666;
+            font-size: 14px;
+        }
+        .section {
+            margin-bottom: 40px;
+        }
+        .section-title {
+            color: #3498db;
+            border-bottom: 2px solid #e0e0e0;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+        }
+        th {
+            background-color: #3498db;
+            color: white;
+            padding: 12px;
+            text-align: left;
+        }
+        td {
+            padding: 10px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+        .rank-badge {
+            display: inline-block;
+            width: 30px;
+            height: 30px;
+            line-height: 30px;
+            text-align: center;
+            border-radius: 50%;
+            font-weight: bold;
+            color: white;
+        }
+        .rank-1 { background-color: #f39c12; }
+        .rank-2 { background-color: #95a5a6; }
+        .rank-3 { background-color: #cd7f32; }
+        .rank-other { background-color: #3498db; }
+        .score-high {
+            color: #27ae60;
+            font-weight: bold;
+        }
+        .score-medium {
+            color: #f39c12;
+            font-weight: bold;
+        }
+        .score-low {
+            color: #e74c3c;
+            font-weight: bold;
+        }
+        .partner-card {
+            background-color: #fff;
+            border: 1px solid #e0e0e0;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-radius: 5px;
+        }
+        .partner-name {
+            font-weight: bold;
+            font-size: 16px;
+            color: #3498db;
+            margin-bottom: 5px;
+        }
+        .partner-industry {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+        .metric-item {
+            text-align: center;
+            padding: 10px;
+            background-color: #f5f5f5;
+            border-radius: 3px;
+        }
+        .metric-value {
+            font-size: 20px;
+            font-weight: bold;
+            color: #3498db;
+        }
+        .metric-label {
+            font-size: 12px;
+            color: #666;
+        }
+        .footer {
+            text-align: center;
+            margin-top: 50px;
+            padding-top: 20px;
+            border-top: 1px solid #e0e0e0;
+            color: #666;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Partner Performance Report</h1>
+        <p class="period">Generated: {{ generated_at }}</p>
+    </div>
+
+    <div class="section">
+        <h2 class="section-title">Top Performing Partners</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Rank</th>
+                    <th>Partner</th>
+                    <th>Industry</th>
+                    <th>Engagement</th>
+                    <th>Sentiment</th>
+                    <th>Growth</th>
+                    <th>Overall Score</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for partner in top_partners %}
+                <tr>
+                    <td>
+                        <span class="rank-badge rank-{{ partner.rank if partner.rank <= 3 else 'other' }}">
+                            {{ partner.rank }}
+                        </span>
+                    </td>
+                    <td>{{ partner.name }}</td>
+                    <td>{{ partner.industry }}</td>
+                    <td>{{ partner.engagement_score }}</td>
+                    <td>{{ partner.sentiment_score }}</td>
+                    <td>{{ partner.growth_rate }}%</td>
+                    <td class="score-{{ partner.score_class }}">{{ partner.overall_score }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="section">
+        <h2 class="section-title">Detailed Partner Profiles</h2>
+        {% for partner in detailed_partners %}
+        <div class="partner-card">
+            <div class="partner-name">{{ partner.name }}</div>
+            <div class="partner-industry">{{ partner.industry }} | Status: {{ partner.status }}</div>
+            <div class="metrics-grid">
+                <div class="metric-item">
+                    <div class="metric-value">{{ partner.engagement_score }}</div>
+                    <div class="metric-label">Engagement</div>
+                </div>
+                <div class="metric-item">
+                    <div class="metric-value">{{ partner.sentiment_score }}</div>
+                    <div class="metric-label">Sentiment</div>
+                </div>
+                <div class="metric-item">
+                    <div class="metric-value">{{ partner.growth_rate }}%</div>
+                    <div class="metric-label">Growth Rate</div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <div class="section">
+        <h2 class="section-title">Partners Needing Attention</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Partner</th>
+                    <th>Industry</th>
+                    <th>Issue</th>
+                    <th>Score</th>
+                    <th>Recommendation</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for partner in attention_partners %}
+                <tr>
+                    <td>{{ partner.name }}</td>
+                    <td>{{ partner.industry }}</td>
+                    <td>{{ partner.issue }}</td>
+                    <td class="score-low">{{ partner.score }}</td>
+                    <td>{{ partner.recommendation }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="footer">
+        <p>This report is confidential and intended for internal use only.</p>
+        <p>&copy; {{ year }} AI Investment Intelligence Platform</p>
+    </div>
+</body>
+</html>

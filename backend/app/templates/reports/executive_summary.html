@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Executive Summary Report</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .header {
+            text-align: center;
+            border-bottom: 3px solid #2c5aa0;
+            padding-bottom: 20px;
+            margin-bottom: 30px;
+        }
+        h1 {
+            color: #2c5aa0;
+            margin-bottom: 10px;
+        }
+        .period {
+            color: #666;
+            font-size: 14px;
+        }
+        .section {
+            margin-bottom: 40px;
+        }
+        .section-title {
+            color: #2c5aa0;
+            border-bottom: 2px solid #e0e0e0;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+        }
+        th {
+            background-color: #2c5aa0;
+            color: white;
+            padding: 12px;
+            text-align: left;
+        }
+        td {
+            padding: 10px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+        .metric-card {
+            display: inline-block;
+            width: 30%;
+            margin: 1%;
+            padding: 15px;
+            background-color: #f5f5f5;
+            border-radius: 5px;
+            vertical-align: top;
+        }
+        .metric-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #2c5aa0;
+        }
+        .metric-label {
+            font-size: 14px;
+            color: #666;
+        }
+        .positive {
+            color: #27ae60;
+        }
+        .negative {
+            color: #e74c3c;
+        }
+        .footer {
+            text-align: center;
+            margin-top: 50px;
+            padding-top: 20px;
+            border-top: 1px solid #e0e0e0;
+            color: #666;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Executive Summary Report</h1>
+        <p class="period">{{ period_start }} to {{ period_end }}</p>
+        <p class="period">Generated: {{ generated_at }}</p>
+    </div>
+
+    <div class="section">
+        <h2 class="section-title">Key Performance Indicators</h2>
+        <div class="metric-card">
+            <div class="metric-value">{{ total_risks }}</div>
+            <div class="metric-label">Total Risks</div>
+            <div class="{{ 'positive' if mom_risks_change < 0 else 'negative' }}">
+                {{ mom_risks_change }}% MoM
+            </div>
+        </div>
+        <div class="metric-card">
+            <div class="metric-value">{{ new_partners }}</div>
+            <div class="metric-label">New Partners</div>
+            <div class="{{ 'positive' if mom_partners_change > 0 else 'negative' }}">
+                {{ mom_partners_change }}% MoM
+            </div>
+        </div>
+        <div class="metric-card">
+            <div class="metric-value">{{ investment_opportunities }}</div>
+            <div class="metric-label">Investment Opportunities</div>
+            <div class="{{ 'positive' if mom_investments_change > 0 else 'negative' }}">
+                {{ mom_investments_change }}% MoM
+            </div>
+        </div>
+    </div>
+
+    <div class="section">
+        <h2 class="section-title">Sentiment Analysis</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Sentiment</th>
+                    <th>Count</th>
+                    <th>Percentage</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for sentiment in sentiment_data %}
+                <tr>
+                    <td>{{ sentiment.label }}</td>
+                    <td>{{ sentiment.count }}</td>
+                    <td>{{ sentiment.percentage }}%</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="section">
+        <h2 class="section-title">Risk Overview</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Category</th>
+                    <th>Count</th>
+                    <th>Percentage</th>
+                    <th>Avg Impact</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for risk in risk_data %}
+                <tr>
+                    <td>{{ risk.category }}</td>
+                    <td>{{ risk.count }}</td>
+                    <td>{{ risk.percentage }}%</td>
+                    <td>{{ risk.avg_impact }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="footer">
+        <p>This report is confidential and intended for internal use only.</p>
+        <p>&copy; {{ year }} AI Investment Intelligence Platform</p>
+    </div>
+</body>
+</html>

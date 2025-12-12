@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Risk Analysis Report</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .header {
+            text-align: center;
+            border-bottom: 3px solid #e74c3c;
+            padding-bottom: 20px;
+            margin-bottom: 30px;
+        }
+        h1 {
+            color: #e74c3c;
+            margin-bottom: 10px;
+        }
+        .period {
+            color: #666;
+            font-size: 14px;
+        }
+        .section {
+            margin-bottom: 40px;
+        }
+        .section-title {
+            color: #e74c3c;
+            border-bottom: 2px solid #e0e0e0;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+        }
+        th {
+            background-color: #e74c3c;
+            color: white;
+            padding: 12px;
+            text-align: left;
+        }
+        td {
+            padding: 10px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+        .severity-critical {
+            background-color: #c0392b;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 3px;
+            font-weight: bold;
+        }
+        .severity-high {
+            background-color: #e74c3c;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 3px;
+            font-weight: bold;
+        }
+        .severity-medium {
+            background-color: #f39c12;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 3px;
+            font-weight: bold;
+        }
+        .severity-low {
+            background-color: #95a5a6;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 3px;
+            font-weight: bold;
+        }
+        .risk-card {
+            background-color: #fff;
+            border: 1px solid #e0e0e0;
+            border-left: 4px solid #e74c3c;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-radius: 5px;
+        }
+        .risk-title {
+            font-weight: bold;
+            font-size: 16px;
+            margin-bottom: 10px;
+        }
+        .risk-meta {
+            font-size: 12px;
+            color: #666;
+        }
+        .footer {
+            text-align: center;
+            margin-top: 50px;
+            padding-top: 20px;
+            border-top: 1px solid #e0e0e0;
+            color: #666;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Risk Analysis Report</h1>
+        <p class="period">{{ period_start }} to {{ period_end }}</p>
+        <p class="period">Generated: {{ generated_at }}</p>
+    </div>
+
+    <div class="section">
+        <h2 class="section-title">Risk Summary</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Severity</th>
+                    <th>Count</th>
+                    <th>Percentage</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for severity in severity_summary %}
+                <tr>
+                    <td><span class="severity-{{ severity.level }}">{{ severity.level }}</span></td>
+                    <td>{{ severity.count }}</td>
+                    <td>{{ severity.percentage }}%</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="section">
+        <h2 class="section-title">Risk Distribution by Category</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Category</th>
+                    <th>Total Risks</th>
+                    <th>Avg Impact Score</th>
+                    <th>Critical</th>
+                    <th>High</th>
+                    <th>Medium</th>
+                    <th>Low</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for category in category_breakdown %}
+                <tr>
+                    <td>{{ category.name }}</td>
+                    <td>{{ category.total }}</td>
+                    <td>{{ category.avg_impact }}</td>
+                    <td>{{ category.critical }}</td>
+                    <td>{{ category.high }}</td>
+                    <td>{{ category.medium }}</td>
+                    <td>{{ category.low }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="section">
+        <h2 class="section-title">Top Critical Risks</h2>
+        {% for risk in top_risks %}
+        <div class="risk-card">
+            <div class="risk-title">{{ risk.title }}</div>
+            <p>{{ risk.description }}</p>
+            <div class="risk-meta">
+                <span class="severity-{{ risk.severity }}">{{ risk.severity }}</span> |
+                Category: {{ risk.category }} |
+                Impact: {{ risk.impact_score }} |
+                Detected: {{ risk.detected_at }}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <div class="footer">
+        <p>This report is confidential and intended for internal use only.</p>
+        <p>&copy; {{ year }} AI Investment Intelligence Platform</p>
+    </div>
+</body>
+</html>

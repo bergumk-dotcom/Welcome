@@ -1,38 +1,44 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { useEffect, useState } from 'react';
-import { generateSentimentTimeline, generateTrendingTopics } from '@/services/mockData';
-import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, AreaChart, Area, PieChart, Pie, Cell } from 'recharts';
+import { useTrends, useSummary } from '@/hooks/use-insights';
 import { Badge } from '@/components/ui/badge';
-import { TrendingUp, TrendingDown, Heart, Frown, Meh } from 'lucide-react';
+import { Heart, Frown, Meh, AlertTriangle, TrendingUp, TrendingDown } from 'lucide-react';
+import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, AreaChart, Area, PieChart, Pie, Cell } from 'recharts';
+import { Skeleton } from '@/components/ui/skeleton';
+import { Alert, AlertDescription } from '@/components/ui/alert';
 
 export default function SentimentAnalysis() {
-  const [sentimentData, setSentimentData] = useState<any[]>([]);
-  const [trendingTopics, setTrendingTopics] = useState<any[]>([]);
+  const { data: trends, loading: trendsLoading, error: trendsError } = useTrends({ days: 30 });
+  const { data: summary, loading: summaryLoading, error: summaryError } = useSummary();
 
-  useEffect(() => {
-    setSentimentData(generateSentimentTimeline());
-    setTrendingTopics(generateTrendingTopics());
-  }, []);
+  // Calculate percentages
+  const total = summary?.sentiment_breakdown 
+    ? summary.sentiment_breakdown.positive + summary.sentiment_breakdown.negative + summary.sentiment_breakdown.neutral
+    : 0;
+  const positivePercent = total > 0 ? Math.round((summary!.sentiment_breakdown.positive / total) * 100) : 0;
+  const negativePercent = total > 0 ? Math.round((summary!.sentiment_breakdown.negative / total) * 100) : 0;
+  const neutralPercent = total > 0 ? Math.round((summary!.sentiment_breakdown.neutral / total) * 100) : 0;
 
-  const latestData = sentimentData[sentimentData.length - 1] || { positive: 0, negative: 0, neutral: 0 };
-  const total = latestData.positive + latestData.negative + latestData.neutral;
-  const positivePercent = total > 0 ? Math.round((latestData.positive / total) * 100) : 0;
-  const negativePercent = total > 0 ? Math.round((latestData.negative / total) * 100) : 0;
-  const neutralPercent = total > 0 ? Math.round((latestData.neutral / total) * 100) : 0;
+  const pieData = summary?.sentiment_breakdown ? [
+    { name: 'Positive', value: summary.sentiment_breakdown.positive, color: '#28A745' },
+    { name: 'Negative', value: summary.sentiment_breakdown.negative, color: '#DC3545' },
+    { name: 'Neutral', value: summary.sentiment_breakdown.neutral, color: '#6C757D' }
+  ] : [];
 
-  const pieData = [
-    { name: 'Positive', value: latestData.positive, color: '#28A745' },
-    { name: 'Negative', value: latestData.negative, color: '#DC3545' },
-    { name: 'Neutral', value: latestData.neutral, color: '#6C757D' }
-  ];
-
-  const getSentimentIcon = (sentiment: string) => {
-    switch (sentiment) {
-      case 'positive': return <Heart className="h-4 w-4 text-green-500" />;
-      case 'negative': return <Frown className="h-4 w-4 text-red-500" />;
-      default: return <Meh className="h-4 w-4 text-gray-500" />;
-    }
-  };
+  // Show error state
+  if (trendsError || summaryError) {
+    return (
+      <div className="space-y-6">
+        <Alert variant="destructive">
+          <AlertTriangle className="h-4 w-4" />
+          <AlertDescription>
+            Failed to load sentiment analysis data. Please try again later.
+            {trendsError && <div className="text-xs mt-1">Trends: {trendsError.detail}</div>}
+            {summaryError && <div className="text-xs mt-1">Summary: {summaryError.detail}</div>}
+          </AlertDescription>
+        </Alert>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">
@@ -51,11 +57,16 @@ export default function SentimentAnalysis() {
             <Heart className="h-4 w-4 text-green-500" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-green-600">{positivePercent}%</div>
-            <p className="text-xs text-muted-foreground mt-1">
-              <TrendingUp className="inline h-3 w-3 mr-1" />
-              +3% from yesterday
-            </p>
+            {summaryLoading ? (
+              <Skeleton className="h-8 w-20" />
+            ) : (
+              <>
+                <div className="text-2xl font-bold text-green-600">{positivePercent}%</div>
+                <p className="text-xs text-muted-foreground mt-1">
+                  {summary?.sentiment_breakdown.positive || 0} mentions
+                </p>
+              </>
+            )}
           </CardContent>
         </Card>
 
@@ -65,11 +76,16 @@ export default function SentimentAnalysis() {
             <Frown className="h-4 w-4 text-red-500" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-red-600">{negativePercent}%</div>
-            <p className="text-xs text-muted-foreground mt-1">
-              <TrendingDown className="inline h-3 w-3 mr-1" />
-              -2% from yesterday
-            </p>
+            {summaryLoading ? (
+              <Skeleton className="h-8 w-20" />
+            ) : (
+              <>
+                <div className="text-2xl font-bold text-red-600">{negativePercent}%</div>
+                <p className="text-xs text-muted-foreground mt-1">
+                  {summary?.sentiment_breakdown.negative || 0} mentions
+                </p>
+              </>
+            )}
           </CardContent>
         </Card>
 
@@ -79,8 +95,16 @@ export default function SentimentAnalysis() {
             <Meh className="h-4 w-4 text-gray-500" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-gray-600">{neutralPercent}%</div>
-            <p className="text-xs text-muted-foreground mt-1">Stable</p>
+            {summaryLoading ? (
+              <Skeleton className="h-8 w-20" />
+            ) : (
+              <>
+                <div className="text-2xl font-bold text-gray-600">{neutralPercent}%</div>
+                <p className="text-xs text-muted-foreground mt-1">
+                  {summary?.sentiment_breakdown.neutral || 0} mentions
+                </p>
+              </>
+            )}
           </CardContent>
         </Card>
       </div>
@@ -93,80 +117,97 @@ export default function SentimentAnalysis() {
             <CardDescription>Daily sentiment distribution</CardDescription>
           </CardHeader>
           <CardContent>
-            <ResponsiveContainer width="100%" height={350}>
-              <AreaChart data={sentimentData}>
-                <CartesianGrid strokeDasharray="3 3" />
-                <XAxis dataKey="date" tick={{ fontSize: 12 }} />
-                <YAxis />
-                <Tooltip />
-                <Area type="monotone" dataKey="positive" stackId="1" stroke="#28A745" fill="#28A745" fillOpacity={0.6} />
-                <Area type="monotone" dataKey="neutral" stackId="1" stroke="#6C757D" fill="#6C757D" fillOpacity={0.6} />
-                <Area type="monotone" dataKey="negative" stackId="1" stroke="#DC3545" fill="#DC3545" fillOpacity={0.6} />
-              </AreaChart>
-            </ResponsiveContainer>
+            {trendsLoading ? (
+              <Skeleton className="h-[350px] w-full" />
+            ) : trends && trends.length > 0 ? (
+              <ResponsiveContainer width="100%" height={350}>
+                <AreaChart data={trends}>
+                  <CartesianGrid strokeDasharray="3 3" />
+                  <XAxis dataKey="date" tick={{ fontSize: 12 }} />
+                  <YAxis />
+                  <Tooltip />
+                  <Area type="monotone" dataKey="positive" stackId="1" stroke="#28A745" fill="#28A745" fillOpacity={0.6} name="Positive" />
+                  <Area type="monotone" dataKey="neutral" stackId="1" stroke="#6C757D" fill="#6C757D" fillOpacity={0.6} name="Neutral" />
+                  <Area type="monotone" dataKey="negative" stackId="1" stroke="#DC3545" fill="#DC3545" fillOpacity={0.6} name="Negative" />
+                </AreaChart>
+              </ResponsiveContainer>
+            ) : (
+              <div className="h-[350px] flex items-center justify-center text-muted-foreground">
+                No trend data available
+              </div>
+            )}
           </CardContent>
         </Card>
 
         <Card>
           <CardHeader>
             <CardTitle>Current Sentiment Distribution</CardTitle>
-            <CardDescription>Today's sentiment breakdown</CardDescription>
+            <CardDescription>Overall sentiment breakdown</CardDescription>
           </CardHeader>
           <CardContent>
-            <ResponsiveContainer width="100%" height={350}>
-              <PieChart>
-                <Pie
-                  data={pieData}
-                  cx="50%"
-                  cy="50%"
-                  labelLine={false}
-                  label={({ name, value }) => `${name}: ${value}`}
-                  outerRadius={120}
-                  fill="#8884d8"
-                  dataKey="value"
-                >
-                  {pieData.map((entry, index) => (
-                    <Cell key={`cell-${index}`} fill={entry.color} />
-                  ))}
-                </Pie>
-                <Tooltip />
-              </PieChart>
-            </ResponsiveContainer>
+            {summaryLoading ? (
+              <Skeleton className="h-[350px] w-full" />
+            ) : pieData.length > 0 ? (
+              <ResponsiveContainer width="100%" height={350}>
+                <PieChart>
+                  <Pie
+                    data={pieData}
+                    cx="50%"
+                    cy="50%"
+                    labelLine={false}
+                    label={({ name, value }) => `${name}: ${value}`}
+                    outerRadius={120}
+                    fill="#8884d8"
+                    dataKey="value"
+                  >
+                    {pieData.map((entry, index) => (
+                      <Cell key={`cell-${index}`} fill={entry.color} />
+                    ))}
+                  </Pie>
+                  <Tooltip />
+                </PieChart>
+              </ResponsiveContainer>
+            ) : (
+              <div className="h-[350px] flex items-center justify-center text-muted-foreground">
+                No sentiment data available
+              </div>
+            )}
           </CardContent>
         </Card>
       </div>
 
-      {/* Trending Topics */}
+      {/* Top Keywords with Sentiment */}
       <Card>
         <CardHeader>
-          <CardTitle>Trending Topics</CardTitle>
-          <CardDescription>Topics with sentiment breakdown</CardDescription>
+          <CardTitle>Top Keywords</CardTitle>
+          <CardDescription>Most mentioned keywords</CardDescription>
         </CardHeader>
         <CardContent>
-          <div className="space-y-4">
-            {trendingTopics.map((topic, index) => (
-              <div key={index} className="flex items-center justify-between p-4 border rounded-lg">
-                <div className="flex items-center gap-4 flex-1">
-                  {getSentimentIcon(topic.sentiment)}
+          {summaryLoading ? (
+            <div className="space-y-4">
+              {[1, 2, 3, 4, 5].map((i) => (
+                <Skeleton key={i} className="h-16 w-full" />
+              ))}
+            </div>
+          ) : summary?.top_keywords && summary.top_keywords.length > 0 ? (
+            <div className="space-y-4">
+              {summary.top_keywords.map((keyword, index) => (
+                <div key={index} className="flex items-center justify-between p-4 border rounded-lg">
                   <div className="flex-1">
-                    <h3 className="font-medium">{topic.topic}</h3>
+                    <h3 className="font-medium">{keyword.keyword}</h3>
                     <p className="text-sm text-muted-foreground">
-                      {topic.mentions.toLocaleString()} mentions
+                      {keyword.count.toLocaleString()} mentions
                     </p>
                   </div>
+                  <Badge variant="secondary">{keyword.count}</Badge>
                 </div>
-                <div className="flex items-center gap-4">
-                  <Badge variant={topic.sentiment === 'positive' ? 'default' : topic.sentiment === 'negative' ? 'destructive' : 'secondary'}>
-                    {topic.sentiment}
-                  </Badge>
-                  <Badge variant={topic.change > 0 ? 'default' : 'destructive'}>
-                    {topic.change > 0 ? <TrendingUp className="h-3 w-3 mr-1" /> : <TrendingDown className="h-3 w-3 mr-1" />}
-                    {Math.abs(topic.change)}%
-                  </Badge>
-                </div>
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
+          ) : (
+            <div className="text-center text-muted-foreground py-8">
+              No keyword data available
+            </div>
+          )}
         </CardContent>
       </Card>
 
@@ -177,16 +218,84 @@ export default function SentimentAnalysis() {
           <CardDescription>Rate of sentiment change over time</CardDescription>
         </CardHeader>
         <CardContent>
-          <ResponsiveContainer width="100%" height={300}>
-            <LineChart data={sentimentData}>
-              <CartesianGrid strokeDasharray="3 3" />
-              <XAxis dataKey="date" tick={{ fontSize: 12 }} />
-              <YAxis />
-              <Tooltip />
-              <Line type="monotone" dataKey="positive" stroke="#28A745" strokeWidth={2} />
-              <Line type="monotone" dataKey="negative" stroke="#DC3545" strokeWidth={2} />
-            </LineChart>
-          </ResponsiveContainer>
+          {trendsLoading ? (
+            <Skeleton className="h-[300px] w-full" />
+          ) : trends && trends.length > 0 ? (
+            <ResponsiveContainer width="100%" height={300}>
+              <LineChart data={trends}>
+                <CartesianGrid strokeDasharray="3 3" />
+                <XAxis dataKey="date" tick={{ fontSize: 12 }} />
+                <YAxis />
+                <Tooltip />
+                <Line type="monotone" dataKey="positive" stroke="#28A745" strokeWidth={2} name="Positive" />
+                <Line type="monotone" dataKey="negative" stroke="#DC3545" strokeWidth={2} name="Negative" />
+              </LineChart>
+            </ResponsiveContainer>
+          ) : (
+            <div className="h-[300px] flex items-center justify-center text-muted-foreground">
+              No velocity data available
+            </div>
+          )}
+        </CardContent>
+      </Card>
+
+      {/* Sentiment Statistics */}
+      <Card>
+        <CardHeader>
+          <CardTitle>Sentiment Statistics</CardTitle>
+          <CardDescription>Detailed sentiment metrics</CardDescription>
+        </CardHeader>
+        <CardContent>
+          {summaryLoading ? (
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              {[1, 2, 3].map((i) => (
+                <Skeleton key={i} className="h-24 w-full" />
+              ))}
+            </div>
+          ) : summary ? (
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div className="p-4 border rounded-lg">
+                <div className="flex items-center gap-2 mb-2">
+                  <Heart className="h-5 w-5 text-green-500" />
+                  <span className="font-medium">Positive Mentions</span>
+                </div>
+                <div className="text-3xl font-bold text-green-600">
+                  {summary.sentiment_breakdown.positive}
+                </div>
+                <p className="text-sm text-muted-foreground mt-1">
+                  {positivePercent}% of total mentions
+                </p>
+              </div>
+              <div className="p-4 border rounded-lg">
+                <div className="flex items-center gap-2 mb-2">
+                  <Frown className="h-5 w-5 text-red-500" />
+                  <span className="font-medium">Negative Mentions</span>
+                </div>
+                <div className="text-3xl font-bold text-red-600">
+                  {summary.sentiment_breakdown.negative}
+                </div>
+                <p className="text-sm text-muted-foreground mt-1">
+                  {negativePercent}% of total mentions
+                </p>
+              </div>
+              <div className="p-4 border rounded-lg">
+                <div className="flex items-center gap-2 mb-2">
+                  <Meh className="h-5 w-5 text-gray-500" />
+                  <span className="font-medium">Neutral Mentions</span>
+                </div>
+                <div className="text-3xl font-bold text-gray-600">
+                  {summary.sentiment_breakdown.neutral}
+                </div>
+                <p className="text-sm text-muted-foreground mt-1">
+                  {neutralPercent}% of total mentions
+                </p>
+              </div>
+            </div>
+          ) : (
+            <div className="text-center text-muted-foreground py-8">
+              No statistics available
+            </div>
+          )}
         </CardContent>
       </Card>
     </div>
